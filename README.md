@@ -1,4 +1,3 @@
-# Procesador_RISCV
 # Procesador RISC-V de un Ciclo en VHDL
 
 ## Descripción
