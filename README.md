@@ -1,149 +1,92 @@
-# Procesador RISC-V de un Ciclo en VHDL
+# Procesador RISC-V monociclo en VHDL
 
 ## Descripción
 
-Este proyecto implementa un procesador RISC-V de un solo ciclo desarrollado en VHDL. El diseño fue realizado con fines académicos para estudiar la organización interna de un procesador, el flujo de datos (*datapath*) y la interacción entre la unidad de control, la ALU, el banco de registros y las memorias.
+Este proyecto implementa un procesador RISC-V
+monociclo de 32 bits utilizando VHDL. Fue desarrollado
+como proyecto académico de arquitectura de computadores
+en la Universidad Autónoma de San Luis Potosí (UASLP).
 
-La implementación soporta un subconjunto del conjunto de instrucciones RISC-V correspondiente a los formatos:
-
-* Tipo R
-* Tipo I
-* Tipo S
-
-No se incluyen instrucciones de bifurcación (tipo B), saltos, multiplicación/división ni manejo de excepciones.
-
----
+El objetivo principal es estudiar la arquitectura
+de procesadores, el diseño del camino de datos,
+la decodificación de instrucciones, la lógica de
+control y la organización de memoria mediante una
+implementación modular de hardware.
 
 ## Arquitectura
 
-El procesador está compuesto por los siguientes módulos principales:
+El procesador está compuesto por los siguientes módulos:
 
-* **PC (Program Counter)**: genera la dirección de la instrucción actual.
-* **ROM**: memoria de instrucciones.
-* **Control Unit**: genera las señales de control a partir del opcode.
-* **Register File (RF)**: banco de registros de propósito general.
-* **Sign Extend**: extensión de signo para operandos inmediatos.
-* **ALU Control**: decodifica la operación específica de la ALU.
-* **ALU**: realiza operaciones aritméticas y lógicas.
-* **RAM**: memoria de datos.
-* **Multiplexores**: selección de operandos y datos de escritura.
+| Módulo | Descripción |
+|---|---|
+| Program Counter (PC) | Gestión de direcciones de instrucciones |
+| ROM | Memoria de instrucciones |
+| Register File (RF) | Banco de registros de propósito general |
+| Control Unit | Generación de señales de control |
+| ALU Control | Decodificación de operaciones de la ALU |
+| ALU | Operaciones aritméticas y lógicas |
+| RAM | Memoria de datos |
+| Sign Extend | Extensión de signo de operandos inmediatos |
+| Sumador | Cálculo de direcciones |
 
-Todas las instrucciones se ejecutan en un único ciclo de reloj.
+La arquitectura ejecuta instrucciones en un único
+ciclo de reloj, sin segmentación (pipeline).
 
----
+## Instrucciones soportadas
 
-## Instrucciones Implementadas
+La implementación actual soporta un subconjunto
+del conjunto de instrucciones RISC-V:
 
-### Tipo R
+- Tipo R: Operaciones entre registros.
+- Tipo I: Operaciones inmediatas y lectura de memoria.
+- Tipo S: Escritura en memoria.
 
-| Instrucción | Descripción                                  |
-| ----------- | -------------------------------------------- |
-| ADD         | Suma entre registros                         |
-| SUB         | Resta entre registros (si está implementada) |
-| AND         | Operación lógica AND (si está implementada)  |
-| OR          | Operación lógica OR (si está implementada)   |
+## Estructura del repositorio
 
-### Tipo I
+- `RISCV_Processor.vhd`: Módulo principal.
+- `RISCV_Processor_TB.vhd`: Testbench del procesador.
+- `PC.vhd`: Contador de programa.
+- `ROM.vhd`: Memoria de instrucciones.
+- `RAM.vhd`: Memoria de datos.
+- `RF.vhd`: Banco de registros.
+- `Control.vhd`: Unidad principal de control.
+- `ALU_Control.vhd`: Unidad de control de la ALU.
+- `ALU32.vhd`: Unidad aritmética y lógica de 32 bits.
+- `SUM.vhd`: Sumador.
+- `Sign_extend.vhd`: Unidad de extensión de signo.
 
-| Instrucción | Descripción                    |
-| ----------- | ------------------------------ |
-| ADDI        | Suma inmediata                 |
-| LW          | Carga de palabra desde memoria |
+## Verificación funcional
 
-### Tipo S
+Se incluye un testbench en VHDL para evaluar
+la ejecución de instrucciones, la actualización
+de registros y las operaciones de memoria.
 
-| Instrucción | Descripción                          |
-| ----------- | ------------------------------------ |
-| SW          | Almacenamiento de palabra en memoria |
+El diseño fue simulado mediante ModelSim.
 
----
+## Herramientas utilizadas
 
-## Programa de Prueba
+- VHDL
+- ModelSim
+- Intel Quartus Prime
 
-La ROM contiene el siguiente programa utilizado para validar el funcionamiento del procesador:
+## Limitaciones actuales
 
-```assembly
-addi x1, x0, 5
-addi x2, x0, 3
-add  x3, x1, x2
-sw   x3, 0(x0)
-lw   x4, 0(x0)
-```
+- Soporte parcial del conjunto de instrucciones RISC-V.
+- Sin instrucciones de bifurcación o salto.
+- Sin segmentación.
+- Sin manejo de interrupciones o excepciones.
 
-### Resultado esperado
+## Posibles extensiones
 
-| Registro/Memoria | Valor |
-| ---------------- | ----- |
-| x1               | 5     |
-| x2               | 3     |
-| x3               | 8     |
-| mem[0]           | 8     |
-| x4               | 8     |
+- Ampliación del conjunto de instrucciones.
+- Lógica de control para bifurcaciones y saltos.
+- Arquitectura segmentada.
+- Implementación en FPGA y evaluación de rendimiento.
 
-La ejecución correcta de este programa verifica:
+## Autor
 
-* Operaciones inmediatas (tipo I).
-* Operaciones entre registros (tipo R).
-* Escritura en memoria (tipo S).
-* Lectura desde memoria.
+Rodrigo Paniagua Meza
 
----
-
-## Simulación
-
-La validación del diseño se realizó mediante simulación utilizando un testbench con:
-
-* Reloj de período: 20 ns.
-* Reset asíncrono activo en alto.
-* Ejecución secuencial de cinco instrucciones.
-
-Durante la simulación puede observarse el avance del contador de programa, la actualización del banco de registros y las operaciones de lectura/escritura en memoria.
-
----
-
-## Estructura del Proyecto
-
-```text
-├── RISCV_Processor.vhd
-├── PC.vhd
-├── ROM.vhd
-├── RF.vhd
-├── ALU32.vhd
-├── ALU_Control.vhd
-├── Control.vhd
-├── RAM.vhd
-├── Sign_Extend.vhd
-├── Testbench.vhd
-└── README.md
-```
-
----
-
-## Herramientas Utilizadas
-
-* VHDL
-* ModelSim
-* Intel Quartus Prime (opcional para síntesis)
-
----
-
-## Limitaciones Actuales
-
-* No soporta instrucciones de bifurcación (B-Type).
-* No soporta instrucciones de salto (`jal`, `jalr`).
-* No implementa pipeline.
-* No incluye detección de riesgos (*hazards*).
-* No incluye manejo de interrupciones o excepciones.
-
----
-
-## Trabajo Futuro
-
-Algunas posibles extensiones del proyecto son:
-
-* Implementación de instrucciones tipo B.
-* Implementación de instrucciones de salto.
-* Soporte para más operaciones de la ALU.
-* Incorporación de pipeline.
-* Implementación de mecanismos de detección y resolución de hazards.
-* Síntesis e implementación en FPGA.
+Estudiante de Ingeniería Electrónica  
+Universidad Autónoma de San Luis Potosí (UASLP)  
+México, 2026
